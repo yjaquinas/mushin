@@ -1,4 +1,7 @@
 [data-tag-toolbar] [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tag-results] { scroll-behavior: auto; }
+}
 @media (max-width: 639px) {
   [data-entry-overlay] {
     top: var(--entry-viewport-top, 0px);

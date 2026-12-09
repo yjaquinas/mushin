@@ -1,7 +1,12 @@
-<div data-tag-toolbar data-tags='{{ field.suggested_tags | default([]) | tojson | forceescape }}' class="flex min-w-0 flex-col gap-1">
+<div data-tag-toolbar data-tags='{{ field.suggested_tags | default([]) | tojson | forceescape }}' data-recent-tags='{{ field.recent_tags | default([]) | tojson | forceescape }}' class="flex min-w-0 flex-col gap-1">
     <div class="flex min-h-tap items-center justify-between gap-2">
         <label for="memo" class="text-caption font-medium text-text-secondary">{{ strings.LOG_MEMO_LABEL }}</label>
         <button type="button" data-insert-tag aria-label="{{ strings.TAG_INSERT_LABEL }}" class="entry-tag-action">{{ strings.TAG_INSERT }}</button>
     </div>
-    <div data-tag-results hidden class="flex min-h-tap gap-2 overflow-x-auto" role="group" aria-label="{{ strings.TAG_SUGGESTIONS }}"></div>
+    <div class="relative min-w-0">
+        <div data-tag-results hidden class="flex min-h-tap gap-2 overflow-x-auto scroll-smooth snap-x snap-mandatory overscroll-x-contain pr-6" role="group" aria-label="{{ strings.TAG_SUGGESTIONS }}"></div>
+        <button type="button" data-tag-more hidden aria-label="{{ strings.TAG_MORE_SUGGESTIONS }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center bg-linear-to-l from-surface-1 from-40% to-transparent text-text-muted">
+            {{ icon('chevron-right', size=16) }}
+        </button>
+    </div>
 </div>
