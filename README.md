@@ -82,12 +82,13 @@ Tailwind CSS v4 uses `@theme` in `app/static/src/tokens.css`. The entry point
 Build pipeline:
 
 ```text
-app/static/src/input.css + local modules -> tailwindcss CLI -> app/static/style.css
+app/static/src/input.css + local modules -> tailwindcss CLI --minify -> app/static/style.css
 ```
 
-Development runs the watcher through `./run.sh`. Commit the generated
-`app/static/style.css`; production deploy verifies that tracked file is present
-and does not build CSS on the server or in GitHub Actions.
+Development runs the watcher through `./run.sh`; the committed artifact is
+minified. Commit the generated `app/static/style.css`; production deploy
+verifies that tracked file is present and does not build CSS on the server or
+in GitHub Actions.
 
 ## Database
 
