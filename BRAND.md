@@ -69,7 +69,8 @@ Preview card for link shares. Features **Mushin 無心** wordmark (primary) and 
 
 Primary sources for look and feel:
 
-- `app/static/src/input.css` — full design token definitions with rationale
+- `app/static/src/tokens.css` — full design token definitions with rationale
+  (entry point: `app/static/src/input.css`)
 - `app/ui_strings.py` — centralized UI copy (voice reference)
 
 ## Design Tokens

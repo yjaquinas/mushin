@@ -1,0 +1,73 @@
+/*
+ * Mushin — base styles
+ *
+ * Global browser normalization, focus baseline, and body-level layout.
+ */
+
+/* Preserve scrolling while keeping browser scrollbars out of the app chrome. */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ── Focus-visible: global baseline ──────────────────────────────────────── */
+/*
+ * Every interactive element must have a visible focus ring. We set a single
+ * consistent ring here rather than relying on per-component classes, so
+ * keyboard and switch-access users always have orientation.
+ *
+ * Using outline-offset so the ring sits just outside the element's border,
+ * visible on both light and dark surfaces. 2 px solid accent, 2 px offset.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Remove the default outline for mouse/touch (preserve for keyboard). */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Prevent Safari from showing a yellow autofill background on inputs. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    transition: background-color 0s 600000s;
+  }
+
+  /* Keep form controls and content surfaces square. Rounded corners are
+   * reserved for buttons and status glyphs, not containers. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+  textarea,
+  select,
+  [class~="rounded-card"],
+  [class~="rounded-t-card"],
+  [class~="rounded-input"],
+  [class~="sm:rounded-card"] {
+    border-radius: 0 !important;
+  }
+
+  /* The activity summary is the sole content-card exception: it groups the
+   * primary record metrics and trend at a glance. */
+  [id^="activity-section-summary-"] {
+    border-radius: var(--radius-card) !important;
+  }
+
+  /* No x-cloak needed: the `hidden` attribute provides the same
+   * display:none behavior by default in all browsers. */
+
+  /* Body bottom padding so content isn't hidden behind the fixed nav bar. */
+  body {
+    font-family: var(--font-family-sans);
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0));
+  }
+}

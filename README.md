@@ -74,13 +74,15 @@ centralized in `app/ui_strings.py`.
 
 ## CSS
 
-Tailwind CSS v4 uses `@theme` in `app/static/src/input.css`. The compiled file
-is `app/static/style.css`.
+Tailwind CSS v4 uses `@theme` in `app/static/src/tokens.css`. The entry point
+`app/static/src/input.css` imports the local layers (`tokens.css`, `base.css`,
+`components.css`, and the `*-loading.css` modules); the compiled file is
+`app/static/style.css`.
 
 Build pipeline:
 
 ```text
-app/static/src/input.css -> tailwindcss CLI -> app/static/style.css
+app/static/src/input.css + local modules -> tailwindcss CLI -> app/static/style.css
 ```
 
 Development runs the watcher through `./run.sh`. Commit the generated

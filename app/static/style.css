@@ -60,7 +60,6 @@
     "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --radius-card: 0.75rem;
-    --radius-chip-selected: 9999px;
     --radius-chip-unselected: 0.375rem;
     --radius-button: 0.5rem;
     --radius-input: 0.5rem;
@@ -1477,15 +1476,6 @@ html[data-theme="dark"] .theme-light, html:not([data-theme="dark"]) .theme-dark 
     animation: none;
   }
 }
-html, body {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html::-webkit-scrollbar, body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
 [data-theme="dark"] {
   --color-brand: #5a6b85;
   --color-surface-0: #0f172a;
@@ -1504,6 +1494,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   --color-on-brand: #f0eeec;
   --color-heatmap-bar: #ff6b5b;
   --color-heatmap-baseline: #73839a;
+}
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 @layer base {
   :focus-visible {
@@ -1542,20 +1541,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
     background: var(--color-surface-2);
     color: var(--color-text-secondary);
     cursor: pointer;
-    transition: border-radius 120ms ease, border-color 120ms ease, background 120ms ease, font-weight 120ms ease;
+    transition: border-color 120ms ease, background 120ms ease;
     user-select: none;
-  }
-  .chip--selected {
-    border-radius: var(--radius-chip-selected);
-    border-color: var(--color-accent);
-    background: var(--color-accent-subtle);
-    color: var(--color-accent-text);
-    font-weight: var(--font-weight-semibold);
-  }
-  .chip--selected::before {
-    content: "✓\00a0";
-    font-weight: var(--font-weight-semibold);
-    aria-hidden: true;
   }
   .chip:focus-visible {
     outline-offset: 3px;

@@ -1,0 +1,459 @@
+/*
+ * Mushin — component styles
+ *
+ * Shared component classes that cannot be expressed as Tailwind utilities
+ * alone. Section order matters: later rules may intentionally override
+ * earlier ones at equal specificity.
+ */
+
+/* ── Chip base styles ─────────────────────────────────────────────────────── */
+/*
+ * .chip — the base class applied to every tag chip.
+ *
+ * Interaction requirements (from component-patterns skill):
+ *   - Chips wrap (never scroll-hide). Enforced by flex-wrap on the container.
+ *   - Tap targets ≥44 px. Achieved via min-height + padding.
+ *   - Active state is signaled by a heavier border (.chip--tag-active) plus
+ *     aria-pressed on the button, which is the semantic signal for assistive
+ *     technology.
+ *
+ * Tailwind v4 utilities cover everything except the shared base class and the
+ * tag modifier, which require non-utility declarations.
+ */
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-tap); /* ≥44 px tap target */
+    padding-block: 0.375rem; /* 6 px  */
+    padding-inline: 0.75rem; /* 12 px */
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--line-height-snug);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-chip-unselected);
+    background: var(--color-surface-2);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      border-color 120ms ease,
+      background 120ms ease;
+    user-select: none;
+  }
+
+  /* Focus ring on chip buttons uses the global :focus-visible rule above.
+   * Add an explicit offset so the ring clears the chip shape. */
+  .chip:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .chip--tag-active {
+    border-color: var(--color-border-strong);
+    border-width: 2px;
+  }
+
+  .chip--tag {
+    min-height: 0;
+    padding-block: 0.2rem;
+    line-height: 1.2;
+  }
+
+  [data-tag-list] > [hidden] {
+    display: none;
+  }
+
+  /* Flat layout: hierarchy comes from section labels and hairline dividers,
+   * not repeated floating containers. */
+  .flat-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .flat-section-title {
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .flat-list {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .flat-row {
+    min-height: var(--spacing-tap);
+  }
+
+  .flat-list > * + *,
+  .flat-list > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ── Calendar (month view with marked days) ──────────────────────────── */
+  /*
+   * .cal-day — a single day cell in the month calendar.
+   *
+   * On an owner's calendar, every day is an interactive <button> so a date
+   * can be inspected before logging. Visitor calendars keep unmarked days
+   * read-only. All cells share .cal-day's sizing (≥44px tap target) so the
+   * grid stays uniform.
+   *
+   * State affordances:
+   *   .cal-day--marked — a day with at least one entry. Signaled by a
+   *     dot glyph (::after) PLUS a weight change, never by fill color
+   *     alone (colorblind + bright-sun safe).
+   *   .cal-day--today  — the current day. Signaled by an outline ring
+   *     (shape), distinct from the marked-day dot and from focus-visible.
+   *   .cal-day--selected — the day whose entries are currently showing in
+   *     the detail panel below the grid (#calendar-day-detail). Signaled
+   *     by a background fill plus a weight change — a third, independent
+   *     channel from the marked-day dot and the today ring.
+   *
+   * .cal-day--marked, .cal-day--today, and .cal-day--selected may all
+   * combine on the same cell; the dot, the ring, and the fill are
+   * independent affordances that layer without colliding.
+   */
+  .cal-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-width: var(--spacing-tap); /* ≥44 px tap target */
+    min-height: var(--spacing-tap); /* ≥44 px tap target */
+    margin-inline: auto; /* centers the fixed-size button within its <td> */
+    border-radius: var(--radius-button);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-text-primary);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background 120ms ease,
+      font-weight 120ms ease;
+  }
+
+  @media (hover: hover) {
+    .cal-day:hover {
+      background: var(--color-surface-2);
+    }
+
+    .cal-day--readonly:hover {
+      background: transparent;
+    }
+
+    .cal-day--adjacent:hover {
+      background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+    }
+
+    .cal-day--empty:hover {
+      background: transparent;
+    }
+  }
+
+  .cal-day--readonly {
+    cursor: default;
+  }
+
+  /* Marked: bolder numeral + a small dot beneath it (shape, not color, carries
+   * the signal — the dot uses accent as a secondary affordance only). */
+  .cal-day--marked {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .cal-day--marked::after {
+    content: "";
+    position: absolute;
+    bottom: 0.375rem; /* 6 px */
+    width: 0.25rem; /* 4 px */
+    height: 0.25rem; /* 4 px */
+    border-radius: 9999px;
+    background: var(--color-accent);
+  }
+
+  /* Selected: a background fill + weight change marks the day whose entries
+   * are showing in the detail panel below the grid. */
+  .cal-day--selected {
+    background: var(--color-surface-2);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Empty: no entries — muted text, non-interactive. The today ring still
+   * applies if --today is also present. */
+  .cal-day--empty {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  .cal-day--adjacent {
+    opacity: 0.65;
+    width: 100%;
+    margin-inline: 0;
+    background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+    border-radius: 0;
+  }
+
+  .cal-day--adjacent-start {
+    border-top-left-radius: var(--radius-button);
+    border-bottom-left-radius: var(--radius-button);
+  }
+
+  .cal-day--adjacent-end {
+    border-top-right-radius: var(--radius-button);
+    border-bottom-right-radius: var(--radius-button);
+  }
+
+  /* Today: an outline ring distinguishes the current day by shape, separate
+   * from the focus-visible ring (which uses outline, not box-shadow). */
+  .cal-day--today {
+    box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+  }
+
+  /* ── Admin visitor selectors ───────────────────────────────────────── */
+  .admin-calendar-day,
+  .admin-grid-card {
+    position: relative;
+    transition:
+      background 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .admin-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--spacing-tap);
+    min-height: var(--spacing-tap);
+    margin-inline: auto;
+    border-radius: var(--radius-button);
+  }
+
+  .admin-day {
+    color: var(--color-text-primary);
+  }
+
+  @media (hover: hover) {
+    .admin-day:hover,
+    .admin-grid-card:hover {
+      background: var(--color-surface-2);
+    }
+
+    .admin-week-row:hover .admin-week-day {
+      background: var(--color-surface-2);
+    }
+
+    .admin-week-row:hover .admin-week-slot {
+      background: var(--color-surface-2);
+    }
+
+    .admin-week-row:hover .admin-week-day--outside {
+      color: color-mix(
+        in srgb,
+        var(--color-text-muted) 72%,
+        var(--color-surface-1)
+      );
+    }
+  }
+
+  .admin-day--today::after,
+  .admin-week-day--today::before,
+  .admin-grid-card--today::after {
+    content: "";
+    position: absolute;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+  }
+
+  .admin-day--today::after {
+    bottom: 0.35rem;
+  }
+
+  .admin-day--selected,
+  .admin-grid-card--selected {
+    box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+  }
+
+  .admin-day--outside,
+  .admin-week-day--outside {
+    color: color-mix(
+      in srgb,
+      var(--color-text-muted) 72%,
+      var(--color-surface-1)
+    );
+  }
+
+  .admin-week-row {
+    position: relative;
+  }
+
+  .admin-week-slot {
+    border-top: 1.5px solid transparent;
+    border-bottom: 1.5px solid transparent;
+  }
+
+  .admin-week-slot--first {
+    border-top-left-radius: var(--radius-button);
+    border-bottom-left-radius: var(--radius-button);
+    border-left: 1.5px solid transparent;
+  }
+
+  .admin-week-slot--last {
+    border-top-right-radius: var(--radius-button);
+    border-bottom-right-radius: var(--radius-button);
+    border-right: 1.5px solid transparent;
+  }
+
+  .admin-week-slot--selected {
+    border-color: var(--color-border-strong);
+  }
+
+  .admin-week-day {
+    display: flex;
+    padding: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .admin-week-day--selected {
+    color: var(--color-text-primary);
+  }
+
+  .admin-week-day--outside,
+  .admin-week-day--selected.admin-week-day--outside {
+    color: color-mix(
+      in srgb,
+      var(--color-text-muted) 72%,
+      var(--color-surface-1)
+    );
+  }
+
+  .admin-week-day--today::before {
+    left: 0.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .admin-grid-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-size: var(--font-size-caption);
+  }
+
+  .admin-grid-card--today::after {
+    bottom: 0.55rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* ── Masthead ──────────────────────────────────────────────────────── */
+  #masthead-area[hidden] {
+    display: none;
+  }
+
+  /* ── Tab panels ────────────────────────────────────────────────────── */
+  .tab-panel {
+    display: none;
+    width: 100%;
+  }
+
+  .tab-panel--active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Bottom navigation bar ─────────────────────────────────────────── */
+  /*
+   * Full-width fixed bar at the bottom of the viewport. Evenly-spaced
+   * icon tabs with an active-state indicator.
+   *
+   * Active tab: accent color for icon. Inactive: muted text.
+   *
+   * The nav sits below the main content but above any overlay sheets.
+   * Body gets padding-bottom so content isn't hidden behind the bar.
+   */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--color-surface-0) 88%, transparent);
+    border-top: 1px solid var(--color-border);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .bottom-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 48rem;
+    height: 64px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .bottom-nav-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--spacing-tap);
+    min-width: 0;
+    flex: 1;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  @media (hover: hover) {
+    .bottom-nav-tab:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .bottom-nav-tab--active {
+    color: var(--color-accent);
+  }
+
+  [data-theme="dark"] .bottom-nav-tab--active {
+    color: var(--color-accent);
+  }
+
+  .bottom-nav-tab svg {
+    flex-shrink: 0;
+  }
+
+  .bottom-nav-icon {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .bottom-nav-badge {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.45rem;
+    display: flex;
+    min-width: 1rem;
+    height: 1rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    padding-inline: 0.2rem;
+  }
+}
