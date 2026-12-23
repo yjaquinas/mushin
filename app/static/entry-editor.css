@@ -25,6 +25,9 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  [data-entry-dialog] textarea[name="memo"]:focus {
+    min-height: calc(var(--entry-viewport, 100dvh) * 2 / 3);
+  }
 }
 
 .entry-tag-action {
